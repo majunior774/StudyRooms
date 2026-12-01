@@ -4,7 +4,7 @@ import StudyRoomsBrand from '../components/StudyRoomsBrand';
 export default function PreJoinLobby({
   roomId,
   accountDisplayName = '',
-  localVideoRef,
+  attachLocalVideo,
   cameraReady,
   cameraSwitching,
   cameraError,
@@ -85,7 +85,7 @@ export default function PreJoinLobby({
           <div className="sr-lobby__preview relative w-full aspect-video rounded-3xl bg-slate-900 border border-white/10 overflow-hidden flex items-center justify-center group ring-1 ring-white/10 hover:ring-indigo-500/20 transition-all duration-300">
             {/* Live Video Element */}
             <video
-              ref={localVideoRef}
+              ref={attachLocalVideo}
               autoPlay
               muted
               playsInline

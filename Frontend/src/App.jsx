@@ -201,6 +201,19 @@ function App() {
   const cameraEnabledRef = useRef(true);
   const cameraSwitchInProgressRef = useRef(false);
 
+  const attachLocalVideo = useCallback((videoElement) => {
+    localVideoRef.current = videoElement;
+    if (!videoElement || !localStreamRef.current) return;
+
+    if (videoElement.srcObject !== localStreamRef.current) {
+      videoElement.srcObject = localStreamRef.current;
+    }
+    const playPromise = videoElement.play?.();
+    playPromise?.catch((error) => {
+      if (error.name !== 'AbortError') console.warn('Could not start local video preview:', error);
+    });
+  }, []);
+
   const updateMicEnabled = useCallback((enabled) => {
     micEnabledRef.current = enabled;
     localStreamRef.current?.getAudioTracks().forEach((track) => {
@@ -1240,7 +1253,7 @@ function App() {
           <PreJoinLobby
             roomId={roomId}
             accountDisplayName={authUser?.displayName || ''}
-            localVideoRef={localVideoRef}
+            attachLocalVideo={attachLocalVideo}
             cameraReady={cameraReady}
             cameraSwitching={cameraSwitching}
             cameraError={cameraError}
@@ -1263,7 +1276,7 @@ function App() {
     <>
       <Suspense fallback={PAGE_LOADING}>
         <VideoCall
-          localVideoRef={localVideoRef}
+          attachLocalVideo={attachLocalVideo}
           remoteStreams={remoteStreams}
           roomTimer={roomTimer}
           participantNames={participantNames}

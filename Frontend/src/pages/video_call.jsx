@@ -73,7 +73,7 @@ function RemoteTile({ displayName, stream, source, isExpanded, onPointerUp, onKe
    VideoCall — main component
    ═══════════════════════════════════════════════════ */
 export default function VideoCall({
-  localVideoRef,
+  attachLocalVideo,
   remoteStreams,
   participantNames,
   roomTimer,
@@ -580,7 +580,7 @@ export default function VideoCall({
           >
             <div className="vc-tile__frame">
               <video
-                ref={localVideoRef}
+                ref={attachLocalVideo}
                 autoPlay
                 muted
                 playsInline
@@ -590,7 +590,7 @@ export default function VideoCall({
 
             {/* Solo Waiting Radar Overlay */}
             {!hasRemote && (
-              <div className="vc-solo__overlay">
+              <div className={`vc-solo__overlay ${camOn && cameraReady ? 'vc-solo__overlay--preview' : ''}`}>
                 <div className="vc-solo__radar">
                   <div className="vc-solo__ring vc-solo__ring--outer" />
                   <div className="vc-solo__ring vc-solo__ring--mid" />
