@@ -13,6 +13,18 @@ import { Awareness, applyAwarenessUpdate, encodeAwarenessUpdate } from 'y-protoc
 import './RoomNotes.css';
 
 const REMOTE = 'room-notes-remote';
+function asUint8Array(value) {
+  if (value instanceof Uint8Array) return value;
+  if (value instanceof ArrayBuffer) return new Uint8Array(value);
+  if (ArrayBuffer.isView(value)) {
+    return new Uint8Array(value.buffer, value.byteOffset, value.byteLength);
+  }
+  if (Array.isArray(value) && value.every((byte) => Number.isInteger(byte) && byte >= 0 && byte <= 255)) {
+    return Uint8Array.from(value);
+  }
+  return null;
+}
+
 const FontSize = Extension.create({
   name: 'fontSize',
   addGlobalAttributes() {
@@ -73,15 +85,18 @@ export default function RoomNotes({ socket, roomId, displayName = 'Guest', onClo
       });
     };
     const handleSync = (payload = {}) => {
-      if (payload.roomId !== roomId || !(payload.update instanceof Uint8Array)) return;
-      Y.applyUpdate(doc, payload.update, REMOTE);
+      const update = asUint8Array(payload.update);
+      if (payload.roomId !== roomId || !update) return;
+      Y.applyUpdate(doc, update, REMOTE);
       setNotesSynced(true);
     };
     const handleUpdate = (payload = {}) => {
-      if (payload.roomId === roomId && payload.update instanceof Uint8Array) Y.applyUpdate(doc, payload.update, REMOTE);
+      const update = asUint8Array(payload.update);
+      if (payload.roomId === roomId && update) Y.applyUpdate(doc, update, REMOTE);
     };
     const handleAwareness = (payload = {}) => {
-      if (payload.roomId === roomId && payload.update instanceof Uint8Array) applyAwarenessUpdate(awareness, payload.update, REMOTE);
+      const update = asUint8Array(payload.update);
+      if (payload.roomId === roomId && update) applyAwarenessUpdate(awareness, update, REMOTE);
     };
     const handleError = (payload = {}) => {
       if (payload.roomId === roomId) console.warn(payload.message || 'Shared notes could not sync.');
